@@ -1,26 +1,109 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ---------------------------------------------------------------
+   Design tokens  midnight indigo base, coral + violet accents,
+   high-contrast serif display type (inspired by the reference).
+---------------------------------------------------------------- */
+@theme {
+  --color-ink-950: #0f0f24;
+  --color-ink-900: #15152f;
+  --color-ink-850: #1b1b3a;
+  --color-ink-800: #222246;
+  --color-ink-700: #2c2c57;
+  --color-ink-600: #3a3a6b;
+  --color-ink-500: #55558a;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-cream: #f5f1ea;
+  --color-mist: #a9a8c9;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --color-coral-300: #ffb59e;
+  --color-coral-400: #ff9478;
+  --color-coral-500: #f7766b;
+  --color-coral-600: #e2585a;
+
+  --color-violet-300: #c4b5fd;
+  --color-violet-400: #a78bfa;
+  --color-violet-500: #8b5cf6;
+  --color-violet-600: #7344e6;
+
+  --color-mint-400: #5eead4;
+  --color-gold-400: #fcd34d;
+
+  --font-display: var(--font-display-face), ui-serif, Georgia, serif;
+  --font-sans: var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
+
+  --animate-spin-slow: spin 14s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-marquee: marquee 30s linear infinite;
+  --animate-eq: eq 1s ease-in-out infinite;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes eq {
+    0%, 100% { transform: scaleY(0.3); }
+    50% { transform: scaleY(1); }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-ink-900 text-cream font-sans antialiased overflow-x-clip;
+    background-image:
+      radial-gradient(60rem 40rem at 85% -10%, rgb(139 92 246 / 0.14), transparent 60%),
+      radial-gradient(50rem 30rem at -10% 20%, rgb(247 118 107 / 0.10), transparent 60%);
+    background-attachment: fixed;
+  }
+  ::selection {
+    @apply bg-coral-500/40 text-cream;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-ink-600) transparent;
+  }
+  input, textarea, select {
+    @apply outline-none;
+  }
+}
+
+@layer components {
+  .text-gradient {
+    @apply bg-gradient-to-r from-coral-400 via-coral-500 to-violet-400 bg-clip-text text-transparent;
+  }
+  .bg-brand-gradient {
+    @apply bg-gradient-to-r from-coral-500 to-coral-400;
+  }
+  .glass {
+    @apply border border-white/10 bg-white/[0.04] backdrop-blur-xl;
+  }
+  .field {
+    @apply w-full rounded-xl border border-white/10 bg-ink-850 px-4 py-2.5 text-sm text-cream placeholder:text-mist/60 transition focus:border-coral-400/70 focus:ring-2 focus:ring-coral-400/20;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-medium uppercase tracking-wider text-mist;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+input[type="range"].range {
+  @apply h-1 w-full cursor-pointer appearance-none rounded-full bg-white/15;
+}
+input[type="range"].range::-webkit-slider-thumb {
+  @apply h-3 w-3 appearance-none rounded-full bg-cream;
+}
+input[type="range"].range::-moz-range-thumb {
+  @apply h-3 w-3 rounded-full border-0 bg-cream;
 }
