@@ -1,4 +1,4 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 /* ---------------------------------------------------------------
    Design tokens  midnight indigo base, coral + violet accents,
@@ -49,6 +49,147 @@
     0%, 100% { transform: scaleY(0.3); }
     50% { transform: scaleY(1); }
   }
+  @keyframes rise {
+    from { transform: translateY(105%); }
+    to { transform: none; }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(24px); filter: blur(8px); }
+    to { opacity: 1; transform: none; filter: none; }
+  }
+  @keyframes zoom-in {
+    from { opacity: 0; transform: scale(0.92); filter: blur(10px); }
+    to { opacity: 1; transform: none; filter: none; }
+  }
+  @keyframes shine {
+    from { transform: translateX(-120%) skewX(-20deg); }
+    to { transform: translateX(220%) skewX(-20deg); }
+  }
+  @keyframes page-in {
+    from { opacity: 0; }
+  }
+  @keyframes aurora {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(6%, -8%) scale(1.15); }
+    66% { transform: translate(-6%, 6%) scale(0.95); }
+  }
+}
+
+/* ---------------------------------------------------------------
+   Motion â€” see components/motion/motion-effects.tsx
+---------------------------------------------------------------- */
+
+/* Hidden until the reveal observer animates it in (only when JS runs and motion is welcome). */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    opacity: 0;
+  }
+}
+
+/* Layered so utilities (e.g. `absolute` on a .shine button) still win. */
+@layer components {
+/* Hero entrance: words slide up from behind a mask, the rest fades in. */
+.mask {
+  display: inline-block;
+  overflow: hidden;
+  /* room for descenders (g, y) that the tight display leading pushes out */
+  padding-bottom: 0.22em;
+  margin-bottom: -0.22em;
+  vertical-align: bottom;
+}
+.mask > span {
+  display: inline-block;
+  animation: rise 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+.enter {
+  animation: fade-up 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+.enter-zoom {
+  animation: zoom-in 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* Thin gradient bar showing how far down the page you are. */
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 70;
+  height: 2px;
+  transform-origin: left;
+  transform: scaleX(var(--scroll-progress, 0));
+  background: linear-gradient(90deg, var(--color-coral-400), var(--color-violet-400));
+  pointer-events: none;
+}
+
+/* Cursor-following glow for cards: add class="spotlight". */
+.spotlight {
+  position: relative;
+}
+.spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+  background: radial-gradient(22rem circle at var(--mx, 50%) var(--my, 50%), rgb(255 148 120 / 0.14), transparent 60%);
+}
+.spotlight:hover::after {
+  opacity: 1;
+}
+
+/* Light sweep across a button on hover. */
+.shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.shine::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  z-index: -1;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent);
+  transform: translateX(-120%) skewX(-20deg);
+}
+.shine:hover::before {
+  animation: shine 0.8s ease-out;
+}
+
+/* Hollow display type for the marquee and footer wordmark. */
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(245 241 234 / 0.35);
+}
+
+/* Slowly drifting colour blobs behind the hero. */
+.aurora {
+  animation: aurora 18s ease-in-out infinite;
+}
+.page-in {
+  animation: page-in 0.6s ease-out both;
+}
+}
+
+/* Lenis owns smooth scrolling; native smooth would fight it. */
+html.lenis {
+  scroll-behavior: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mask > span,
+  .enter,
+  .enter-zoom,
+  .aurora,
+  .page-in,
+  .animate-marquee,
+  .animate-float {
+    animation: none !important;
+  }
 }
 
 @layer base {
@@ -61,6 +202,16 @@
       radial-gradient(60rem 40rem at 85% -10%, rgb(139 92 246 / 0.14), transparent 60%),
       radial-gradient(50rem 30rem at -10% 20%, rgb(247 118 107 / 0.10), transparent 60%);
     background-attachment: fixed;
+  }
+  /* Fine film grain over everything for a tactile, print-like finish. */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
   ::selection {
     @apply bg-coral-500/40 text-cream;

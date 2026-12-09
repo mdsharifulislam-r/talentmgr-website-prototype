@@ -8,7 +8,7 @@ export function CategoryList({ categories }: { categories: Category[] }) {
   return (
     <ul className="divide-y divide-white/8 border-y border-white/8">
       {categories.map((c, i) => (
-        <li key={c.id}>
+        <li key={c.id} data-reveal="left">
           <Link href={`/emerging?genre=${encodeURIComponent(c.name)}`} className="group relative flex items-center gap-5 py-4 md:py-5">
             <span className="w-8 font-display text-sm text-mist">{String(i + 1).padStart(2, "0")}</span>
             <span className="font-display text-3xl font-extralight text-mist/70 transition-all duration-300 group-hover:font-semibold group-hover:text-cream md:text-4xl">{c.name}</span>

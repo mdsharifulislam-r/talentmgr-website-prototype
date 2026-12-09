@@ -32,13 +32,34 @@ function Waveform() {
   );
 }
 
+/** A word that slides up from behind a mask; `d` is the delay in ms. */
+function W({ children, d, className }: { children: React.ReactNode; d: number; className?: string }) {
+  return (
+    <span className="mask">
+      <span className={className} style={{ "--d": `${d}ms` } as React.CSSProperties}>
+        {children}
+      </span>
+    </span>
+  );
+}
+
+const delay = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
+
 export function Hero() {
   return (
     <section className="relative pt-10 pb-16 md:pt-16">
+      {/* drifting aurora glow */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-24 -z-10 h-[38rem]">
+        <div className="aurora absolute top-0 left-[10%] size-[28rem] rounded-full bg-coral-500/20 blur-[110px]" />
+        <div className="aurora absolute top-24 right-[5%] size-[32rem] rounded-full bg-violet-500/20 blur-[120px] [animation-delay:-9s]" />
+      </div>
+
       {/* headline row 1 */}
       <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
-        <h1 className="font-display text-[13vw] leading-[0.9] font-black tracking-tight sm:text-7xl lg:text-[6.5rem]">Where emerging</h1>
-        <div className="flex items-center gap-3">
+        <h1 className="font-display text-[13vw] leading-[0.9] font-black tracking-tight sm:text-7xl lg:text-[6.5rem]">
+          <W d={100}>Where</W> <W d={220}>emerging</W>
+        </h1>
+        <div className="enter flex items-center gap-3" style={delay(550)}>
           <Link href="/emerging" className="rounded-full border border-white/30 px-6 py-3 text-xs font-medium tracking-[0.2em] uppercase transition hover:border-cream hover:bg-white/5">
             Explore
           </Link>
@@ -53,7 +74,7 @@ export function Hero() {
 
       {/* headline row 2 */}
       <div className="mt-2 flex flex-col-reverse gap-6 md:flex-row md:items-end md:justify-between">
-        <div className="max-w-sm">
+        <div className="enter max-w-sm" style={delay(700)}>
           <p className="text-sm leading-relaxed text-mist">
             A home for independent sound. Stream mixtapes from rising artists, unlock major releases with Premium, and hear collaborations built on transparent splits.
           </p>
@@ -72,14 +93,14 @@ export function Hero() {
           </div>
         </div>
         <h2 className="font-display text-[13vw] leading-[0.9] tracking-tight sm:text-7xl lg:text-[6.5rem]">
-          <span className="font-extralight">artists</span> <span className="font-black">Rise</span>
+          <W d={340} className="font-extralight italic">artists</W> <W d={460} className="text-gradient font-black">Rise</W>
         </h2>
       </div>
 
       {/* visual composition */}
       <div className="relative mt-12 grid grid-cols-12 items-end gap-4 md:mt-16">
         {/* left: avatar + half-moon */}
-        <div className="col-span-12 hidden items-end gap-0 md:col-span-3 md:flex">
+        <div className="enter col-span-12 hidden items-end gap-0 md:col-span-3 md:flex" style={delay(900)} data-parallax="0.08">
           <div className="relative size-36 animate-float overflow-hidden rounded-full bg-violet-400/40 ring-4 ring-ink-900 lg:size-44">
             <Image src={unsplash(IMG.p11, 400, 400)} alt="Listener with headphones" fill sizes="176px" className="object-cover" />
           </div>
@@ -90,8 +111,8 @@ export function Hero() {
         </div>
 
         {/* center: arched portrait on coral */}
-        <div className="relative col-span-12 mx-auto w-full max-w-sm md:col-span-5 md:max-w-none">
-          <div className="absolute -top-10 -left-6 z-10 md:-left-12">
+        <div className="enter-zoom relative col-span-12 mx-auto w-full max-w-sm md:col-span-5 md:max-w-none" style={delay(650)}>
+          <div className="absolute -top-10 -left-6 z-10 md:-left-12" data-parallax="-0.12">
             <RotatingBadge />
           </div>
           <div
@@ -113,10 +134,10 @@ export function Hero() {
         </div>
 
         {/* right: join card */}
-        <div className="col-span-12 md:col-span-4 md:pl-6">
+        <div className="enter col-span-12 md:col-span-4 md:pl-6" style={delay(1000)} data-parallax="0.05">
           <Link
             href="/register"
-            className="group relative block overflow-hidden rounded-[2rem] border border-white/15 p-6 transition hover:border-coral-400/60"
+            className="spotlight group relative block overflow-hidden rounded-[2rem] border border-white/15 p-6 transition duration-500 hover:-translate-y-1 hover:border-coral-400/60"
             style={{ clipPath: "polygon(12% 0, 100% 0, 100% 100%, 0 100%, 0 12%)" }}
           >
             <ArrowUpRight className="absolute top-5 right-5 size-6 transition group-hover:rotate-45" />

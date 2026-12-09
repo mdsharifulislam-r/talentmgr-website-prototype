@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
  */
 export function SectionHeading({ bold, light, eyebrow, href, linkLabel = "See all", className }: { bold: string; light?: string; eyebrow?: string; href?: string; linkLabel?: string; className?: string }) {
   return (
-    <div className={cn("mb-6 flex items-end justify-between gap-4", className)}>
+    <div data-reveal className={cn("mb-6 flex items-end justify-between gap-4", className)}>
       <div>
         {eyebrow && <p className="mb-2 text-xs font-medium tracking-[0.25em] text-coral-400 uppercase">{eyebrow}</p>}
         <h2 className="font-display text-3xl leading-tight md:text-4xl">

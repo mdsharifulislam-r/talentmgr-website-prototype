@@ -29,11 +29,21 @@ export function Navbar() {
   const mobileOpen = mobileOpenAt === pathname;
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  // Tucks away while scrolling down the page, slides back on any scroll up.
+  const [hidden, setHidden] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   useClickOutside(menuRef, () => setMenuOpen(false));
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 12);
+      if (Math.abs(y - lastY) > 6) {
+        setHidden(y > lastY && y > 240);
+        lastY = y;
+      }
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -42,7 +52,13 @@ export function Navbar() {
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
-    <header className={cn("sticky top-0 z-50 transition-all", scrolled ? "border-b border-white/5 bg-ink-900/80 backdrop-blur-xl" : "bg-transparent")}>
+    <header
+      className={cn(
+        "sticky top-0 z-50 transition-all duration-500 ease-out",
+        scrolled ? "border-b border-white/5 bg-ink-900/70 backdrop-blur-xl backdrop-saturate-150" : "bg-transparent",
+        hidden && !menuOpen && !mobileOpen && "-translate-y-full",
+      )}
+    >
       <nav className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 md:px-8">
         <Logo />
         <ul className="ml-6 hidden items-center gap-1 lg:flex">

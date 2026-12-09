@@ -1,10 +1,11 @@
-import Image from "next/image";
+﻿import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowRight, Crown, FileSignature, MessagesSquare, Percent, ShieldCheck } from "lucide-react";
 import { Hero } from "@/components/home/hero";
 import { SectionCards } from "@/components/home/section-cards";
 import { CategoryList } from "@/components/home/category-list";
+import { MarqueeBand } from "@/components/home/marquee-band";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { CardGridSkeleton, RowsSkeleton, Skeleton } from "@/components/ui/skeleton";
 import { ButtonLink } from "@/components/ui/button";
@@ -67,29 +68,29 @@ async function FeaturedCollab() {
   if (!hero) return null;
   return (
     <div className="grid gap-5 lg:grid-cols-5">
-      <Link href={`/releases/${hero.id}`} className="group relative isolate col-span-3 flex min-h-80 flex-col justify-end overflow-hidden rounded-[2rem] p-7">
+      <Link data-reveal="left" href={`/releases/${hero.id}`} className="group relative isolate col-span-3 flex min-h-80 flex-col justify-end overflow-hidden rounded-[2rem] p-7">
         <Image src={hero.artwork.replace("w=600&h=600", "w=1200&h=800")} alt={hero.title} fill sizes="(min-width:1024px) 60vw, 100vw" className="-z-10 object-cover transition duration-700 group-hover:scale-105" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink-950 via-ink-950/50 to-transparent" />
         <span className="mb-3 w-fit rounded-full bg-gold-400/15 px-3 py-1 text-[10px] font-semibold tracking-widest text-gold-400 uppercase">Featured collaboration</span>
         <h3 className="font-display text-4xl font-bold">{hero.title}</h3>
         <p className="mt-1 text-sm text-mist">
-          {nameOf(artists, hero.artistId)} × {hero.featuredArtistIds?.map((id) => nameOf(artists, id)).join(" & ")}
+          {nameOf(artists, hero.artistId)} Ã— {hero.featuredArtistIds?.map((id) => nameOf(artists, id)).join(" & ")}
         </p>
         <div className="mt-5 flex items-center gap-3">
           <PlayButton release={hero} />
-          <span className="text-xs text-mist">Split sheet approved · revenue shared transparently</span>
+          <span className="text-xs text-mist">Split sheet approved Â· revenue shared transparently</span>
         </div>
       </Link>
       <div className="col-span-2 grid gap-5">
         {rest.map((r) => (
-          <Link key={r.id} href={`/releases/${r.id}`} className="group flex items-center gap-4 rounded-[1.5rem] border border-white/8 bg-ink-850/60 p-3 transition hover:border-white/20">
+          <Link data-reveal="right" key={r.id} href={`/releases/${r.id}`} className="spotlight group flex items-center gap-4 overflow-hidden rounded-[1.5rem] border border-white/8 bg-ink-850/60 p-3 transition duration-300 hover:-translate-x-1 hover:border-white/20">
             <div className="relative size-24 shrink-0 overflow-hidden rounded-2xl">
               <Image src={r.artwork} alt="" fill sizes="96px" className="object-cover" />
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate font-display text-lg font-semibold">{r.title}</p>
               <p className="truncate text-xs text-mist">
-                {nameOf(artists, r.artistId)} × {r.featuredArtistIds?.map((id) => nameOf(artists, id)).join(" & ")}
+                {nameOf(artists, r.artistId)} Ã— {r.featuredArtistIds?.map((id) => nameOf(artists, id)).join(" & ")}
               </p>
             </div>
             <PlayButton release={r} size="sm" />
@@ -115,6 +116,7 @@ export default function HomePage() {
   return (
     <>
       <Hero />
+      <MarqueeBand />
 
       <SectionCards />
 
@@ -155,7 +157,7 @@ export default function HomePage() {
       </section>
 
       <section className="mt-24">
-        <SectionHeading bold="Special" light="Collaborations" eyebrow="Major × Independent" href="/collaborations" />
+        <SectionHeading bold="Special" light="Collaborations" eyebrow="Major Ã— Independent" href="/collaborations" />
         <Suspense fallback={<Skeleton className="h-80 w-full" />}>
           <FeaturedCollab />
         </Suspense>
@@ -165,7 +167,7 @@ export default function HomePage() {
             { icon: Percent, title: "Always totals 100%", body: "Collabs can't release until the split adds up and everyone approves." },
             { icon: ShieldCheck, title: "Transparent earnings", body: "Artists see eligible revenue and payout status in their studio." },
           ].map((f) => (
-            <div key={f.title} className="flex gap-4 rounded-3xl border border-white/8 p-5">
+            <div data-reveal key={f.title} className="spotlight flex gap-4 overflow-hidden rounded-3xl border border-white/8 p-5 transition hover:border-white/20">
               <f.icon className="size-5 shrink-0 text-coral-300" />
               <div>
                 <p className="text-sm font-semibold">{f.title}</p>
@@ -185,8 +187,8 @@ export default function HomePage() {
 
       {/* Community + Premium CTAs */}
       <section className="mt-24 grid gap-5 lg:grid-cols-2">
-        <div className="relative isolate overflow-hidden rounded-[2rem] border border-white/8 p-8">
-          <Image src={unsplash(IMG.crowd, 1000, 600)} alt="" fill sizes="50vw" className="-z-10 object-cover opacity-30" />
+        <div data-reveal="left" className="spotlight group relative isolate overflow-hidden rounded-[2rem] border border-white/8 p-8">
+          <Image src={unsplash(IMG.crowd, 1000, 600)} alt="" fill sizes="50vw" className="-z-10 object-cover opacity-30 transition duration-1000 group-hover:scale-105" />
           <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink-900 to-ink-900/40" />
           <MessagesSquare className="size-7 text-violet-300" />
           <h3 className="mt-6 font-display text-3xl">
@@ -197,10 +199,10 @@ export default function HomePage() {
             Join the conversation <ArrowRight className="size-4" />
           </ButtonLink>
         </div>
-        <div className="relative isolate overflow-hidden rounded-[2rem] bg-linear-135/oklch from-coral-400 via-[#ec8fa6] to-violet-400 p-8 text-ink-950">
+        <div data-reveal="right" className="group relative isolate overflow-hidden rounded-[2rem] bg-linear-135/oklch from-coral-400 via-[#ec8fa6] to-violet-400 p-8 text-ink-950">
           {/* soft light blooms blend the colours together */}
           <div className="pointer-events-none absolute -top-24 -left-16 -z-10 size-72 rounded-full bg-coral-300/50 blur-3xl" />
-          <div className="pointer-events-none absolute -right-16 -bottom-24 -z-10 size-80 rounded-full bg-violet-400/60 blur-3xl" />
+          <div className="pointer-events-none absolute -right-16 -bottom-24 -z-10 size-80 rounded-full bg-violet-400/60 blur-3xl transition duration-1000 group-hover:scale-125" />
           <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-white/10 to-transparent" />
           <Crown className="size-7" />
           <h3 className="mt-6 font-display text-3xl">
@@ -210,7 +212,7 @@ export default function HomePage() {
           <ButtonLink href="/premium" variant="secondary" className="mt-6 bg-ink-950! text-cream! hover:bg-ink-800!">
             See plans <ArrowRight className="size-4" />
           </ButtonLink>
-          <div className="pointer-events-none absolute -right-10 -bottom-16 -z-10 size-64 rounded-full border-[28px] border-white/10 blur-[2px]" />
+          <div className="pointer-events-none absolute -right-10 -bottom-16 -z-10 size-64 rounded-full border-[28px] border-white/10 blur-[2px] transition duration-1000 group-hover:-translate-x-4 group-hover:-translate-y-4" />
         </div>
       </section>
     </>

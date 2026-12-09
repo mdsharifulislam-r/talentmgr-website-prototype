@@ -13,7 +13,7 @@ export function SectionCards() {
   return (
     <section className="grid gap-5 md:grid-cols-3">
       {sections.map((s) => (
-        <Link key={s.href} href={s.href} className="group relative isolate overflow-hidden rounded-[2rem] border border-white/8 p-6 transition hover:border-white/20">
+        <Link data-reveal key={s.href} href={s.href} className="spotlight group relative isolate overflow-hidden rounded-[2rem] border border-white/8 p-6 transition duration-500 hover:-translate-y-1.5 hover:border-white/20">
           <Image src={unsplash(s.img, 700, 500)} alt="" fill sizes="(min-width:768px) 33vw, 100vw" className="-z-10 object-cover opacity-25 transition duration-700 group-hover:scale-105 group-hover:opacity-35" />
           <div className="absolute inset-0 -z-10 bg-gradient-to-br from-ink-900/70 to-ink-900" />
           <div className="flex items-center justify-between">

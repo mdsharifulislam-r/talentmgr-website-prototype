@@ -17,17 +17,22 @@ export function Footer() {
           <p className="mt-4 max-w-xs text-sm text-mist">{siteConfig.tagline} A home for independent music  discovery, collaboration and transparent splits.</p>
         </div>
         {cols.map((c) => (
-          <div key={c.title}>
+          <div key={c.title} data-reveal>
             <p className="mb-4 text-xs font-medium tracking-widest text-mist uppercase">{c.title}</p>
             <ul className="space-y-2.5 text-sm">
               {c.links.map(([label, href]) => (
                 <li key={href}>
-                  <Link href={href} className="text-cream/80 transition hover:text-coral-300">{label}</Link>
+                  <Link href={href} className="inline-block text-cream/80 transition duration-300 hover:translate-x-1 hover:text-coral-300">{label}</Link>
                 </li>
               ))}
             </ul>
           </div>
         ))}
+      </div>
+      <div className="mx-auto max-w-7xl overflow-hidden px-4 md:px-8" aria-hidden>
+        <p data-reveal className="text-outline text-center font-display text-[15vw] leading-[0.85] font-black tracking-tight select-none xl:text-[12rem]">
+          {siteConfig.name}
+        </p>
       </div>
       <div className="mx-auto flex max-w-7xl flex-col gap-2 border-t border-white/5 px-4 pt-6 text-xs text-mist md:flex-row md:justify-between md:px-8">
         <p>© 2026 {siteConfig.name}. All rights reserved.</p>
