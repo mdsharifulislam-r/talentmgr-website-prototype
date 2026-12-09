@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { libraryService } from "@/services";
@@ -19,6 +19,8 @@ interface PlayerValue {
   repeat: Repeat;
   /** Set when a locked track was requested  drives the Premium upsell modal. */
   lockedTrack: Track | null;
+  /** Live frequency data for visualizers; null unless NEXT_PUBLIC_AUDIO_CORS is on. */
+  analyser: AnalyserNode | null;
   canPlay(track: Track): boolean;
   play(track: Track, queue?: Track[]): void;
   toggle(): void;
@@ -33,6 +35,13 @@ interface PlayerValue {
 }
 
 const PlayerContext = createContext<PlayerValue | null>(null);
+
+/**
+ * Real audio-reactive visualizers need the audio host to send CORS headers:
+ * routing a non-CORS stream through Web Audio silences it. Turn this on once
+ * the CDN serving tracks allows your origin. Otherwise visualizers simulate.
+ */
+const AUDIO_CORS = process.env.NEXT_PUBLIC_AUDIO_CORS === "true";
 
 /** Plays are reported to the API once a track passes this many seconds. */
 const PLAY_THRESHOLD = 30;
@@ -52,6 +61,21 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const [shuffle, setShuffle] = useState(false);
   const [repeat, setRepeat] = useState<Repeat>("off");
   const [lockedTrack, setLockedTrack] = useState<Track | null>(null);
+  const [analyser, setAnalyser] = useState<AnalyserNode | null>(null);
+
+  // AudioContext may only start after a user gesture, so it's created lazily
+  // from play()/toggle(), once.
+  const ensureAnalyser = useCallback(() => {
+    const a = audioRef.current;
+    if (!AUDIO_CORS || !a || analyser) return;
+    const ctx = new AudioContext();
+    const node = ctx.createAnalyser();
+    node.fftSize = 256;
+    node.smoothingTimeConstant = 0.8;
+    ctx.createMediaElementSource(a).connect(node);
+    node.connect(ctx.destination);
+    setAnalyser(node);
+  }, [analyser]);
 
   const current = index >= 0 ? (queue[index] ?? null) : null;
 
@@ -62,6 +86,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const a = new Audio();
     a.preload = "metadata";
+    if (AUDIO_CORS) a.crossOrigin = "anonymous";
     audioRef.current = a;
     return () => {
       a.pause();
@@ -160,12 +185,14 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       shuffle,
       repeat,
       lockedTrack,
+      analyser,
       canPlay,
       play(track, q) {
         if (!canPlay(track)) {
           setLockedTrack(track);
           return;
         }
+        ensureAnalyser();
         if (current?.id === track.id) {
           audioRef.current?.play();
           return;
@@ -177,6 +204,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       toggle() {
         const a = audioRef.current;
         if (!a || !current) return;
+        ensureAnalyser();
         if (a.paused) a.play();
         else a.pause();
       },
@@ -199,7 +227,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       cycleRepeat: () => setRepeat((r) => (r === "off" ? "all" : r === "all" ? "one" : "off")),
       dismissLocked: () => setLockedTrack(null),
     }),
-    [current, queue, isPlaying, progress, duration, volume, muted, shuffle, repeat, lockedTrack, canPlay, pickNext],
+    [current, queue, isPlaying, progress, duration, volume, muted, shuffle, repeat, lockedTrack, analyser, canPlay, pickNext, ensureAnalyser],
   );
 
   return <PlayerContext.Provider value={value}>{children}</PlayerContext.Provider>;
