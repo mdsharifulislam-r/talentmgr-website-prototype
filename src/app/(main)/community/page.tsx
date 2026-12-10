@@ -1,9 +1,9 @@
-"use client";
+﻿"use client";
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { CalendarDays, Crown, Flag, Hash, Lock, Send, Users } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { ArrowRight, BriefcaseBusiness, CalendarDays, Crown, Flag, Hash, Lock, Send, Users } from "lucide-react";
 import { communityService, catalogService } from "@/services";
 import { createChatTransport, type ChatTransport } from "@/lib/socket";
 import { useAsync } from "@/hooks/use-async";
@@ -12,6 +12,7 @@ import { useToast } from "@/contexts/toast-context";
 import { ButtonLink } from "@/components/ui/button";
 import { RowsSkeleton } from "@/components/ui/skeleton";
 import { cn, compact, formatDate } from "@/lib/utils";
+import { siteConfig } from "@/config/site";
 import type { ChatMessage, Role } from "@/types";
 
 const roleTag: Partial<Record<Role, { label: string; className: string }>> = {
@@ -22,6 +23,20 @@ const roleTag: Partial<Record<Role, { label: string; className: string }>> = {
 };
 
 const NO_MESSAGES: ChatMessage[] = [];
+
+// Rooms whose "be mindful" notice was acknowledged this browser session.
+const ACK_KEY = "uc_room_notice_ack";
+const ackListeners = new Set<() => void>();
+const readAcks = () => sessionStorage.getItem(ACK_KEY) ?? "";
+const subscribeAcks = (cb: () => void) => {
+  ackListeners.add(cb);
+  return () => ackListeners.delete(cb);
+};
+function acknowledgeRoom(id: string) {
+  const ids = new Set(readAcks().split(",").filter(Boolean)).add(id);
+  sessionStorage.setItem(ACK_KEY, [...ids].join(","));
+  ackListeners.forEach((l) => l());
+}
 
 const fmtTime = (iso: string) => new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" }).format(new Date(iso));
 
@@ -40,6 +55,8 @@ export default function CommunityPage() {
 
   const room = useMemo(() => rooms?.find((r) => r.id === roomId), [rooms, roomId]);
   const locked = !!room?.premiumOnly && !isPremium;
+  const acks = useSyncExternalStore(subscribeAcks, readAcks, () => "");
+  const entered = acks.split(",").includes(roomId);
   const messages = !locked && feed.roomId === roomId ? feed.list : NO_MESSAGES;
   const loading = !locked && feed.roomId !== roomId;
 
@@ -87,7 +104,7 @@ export default function CommunityPage() {
   return (
     <div className="pt-8">
       <h1 className="font-display text-4xl md:text-5xl">
-        <span className="font-black">Community</span> <span className="font-extralight italic">rooms</span>
+        <span className="font-black">Talk</span> <span className="font-extralight italic">the drop</span>
       </h1>
       <p className="mt-2 text-sm text-mist">Talk about upcoming releases with listeners and artists, in real time.</p>
 
@@ -124,7 +141,7 @@ export default function CommunityPage() {
           <header className="flex items-center gap-3 border-b border-white/5 px-5 py-4">
             <Hash className="size-5 text-coral-300" />
             <div className="min-w-0">
-              <p className="font-semibold">{room?.name ?? "…"}</p>
+              <p className="font-semibold">{room?.name ?? "â€¦"}</p>
               <p className="truncate text-xs text-mist">{room?.topic}</p>
             </div>
             <span className="ml-auto flex items-center gap-1.5 text-xs text-mint-400">
@@ -139,6 +156,22 @@ export default function CommunityPage() {
                 <p className="mt-4 font-display text-xl font-semibold">Premium room</p>
                 <p className="mt-1 text-sm text-mist">Listening parties for major drops are open to Premium members.</p>
                 <ButtonLink href="/premium" className="mt-5" size="sm">Unlock Premium</ButtonLink>
+              </div>
+            </div>
+          ) : !entered ? (
+            <div className="grid flex-1 place-items-center p-6">
+              <div className="enter max-w-md text-center">
+                <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-gold-400/10 ring-1 ring-gold-400/30">
+                  <BriefcaseBusiness className="size-6 text-gold-400" />
+                </span>
+                <p className="mt-5 font-display text-2xl font-bold">{siteConfig.roomNotice.title}</p>
+                <p className="mt-2 text-sm leading-relaxed text-mist">{siteConfig.roomNotice.body}</p>
+                <button
+                  onClick={() => acknowledgeRoom(roomId)}
+                  className="shine mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-brand-gradient px-6 text-sm font-medium text-ink-950 transition hover:brightness-110"
+                >
+                  I understand, enter #{room?.name ?? "room"} <ArrowRight className="size-4" />
+                </button>
               </div>
             </div>
           ) : (
@@ -176,7 +209,13 @@ export default function CommunityPage() {
             </div>
           )}
 
+          {!locked && entered && (
+            <p className="flex items-center gap-2 border-t border-white/5 bg-gold-400/[0.06] px-5 py-2 text-[11px] text-gold-400/90">
+              <BriefcaseBusiness className="size-3.5 shrink-0" /> Label executives and tastemakers could be present. Please be mindful.
+            </p>
+          )}
           {!locked &&
+            entered &&
             (user ? (
               <form onSubmit={send} className="flex items-center gap-2 border-t border-white/5 p-3">
                 <input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={500} placeholder={`Message #${room?.name ?? ""}`} className="field flex-1 rounded-full" />
@@ -216,7 +255,7 @@ export default function CommunityPage() {
           </div>
           <div className="rounded-3xl border border-white/8 p-5 text-xs text-mist">
             <p className="mb-2 text-sm font-semibold text-cream">Room rules</p>
-            Be respectful. No piracy links or leaks of unreleased music. Report anything that breaks the rules  moderators review every report.
+            Label executives and tastemakers could be present, so keep it professional. Be respectful. No piracy links or leaks of unreleased music. Report anything that breaks the rules  moderators review every report.
           </div>
         </aside>
       </div>

@@ -1,11 +1,12 @@
 ﻿import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowRight, Crown, FileSignature, MessagesSquare, Percent, ShieldCheck } from "lucide-react";
+import { ArrowRight, Crown, FileSignature, Percent, ShieldCheck } from "lucide-react";
 import { Hero } from "@/components/home/hero";
 import { SectionCards } from "@/components/home/section-cards";
 import { CategoryList } from "@/components/home/category-list";
 import { MarqueeBand } from "@/components/home/marquee-band";
+import { TalkTheDrop, TalkTheDropRooms } from "@/components/home/talk-the-drop";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { CardGridSkeleton, RowsSkeleton, Skeleton } from "@/components/ui/skeleton";
 import { ButtonLink } from "@/components/ui/button";
@@ -14,7 +15,6 @@ import { ArtistCard } from "@/components/music/artist-card";
 import { TrackList } from "@/components/music/track-list";
 import { PlayButton } from "@/components/music/play-button";
 import { catalogService } from "@/services";
-import { IMG, unsplash } from "@/lib/images";
 import type { Artist } from "@/types";
 
 const nameOf = (artists: Artist[], id: string) => artists.find((a) => a.id === id)?.name ?? "";
@@ -120,6 +120,14 @@ export default function HomePage() {
 
       <SectionCards />
 
+      <TalkTheDrop
+        rooms={
+          <Suspense fallback={<RowsSkeleton rows={3} />}>
+            <TalkTheDropRooms />
+          </Suspense>
+        }
+      />
+
       <section className="mt-24">
         <SectionHeading bold="Most Popular" light="at the moment" href="/emerging" />
         <Suspense fallback={<div className="flex gap-4">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="aspect-[3/4] w-52 shrink-0" />)}</div>}>
@@ -185,21 +193,9 @@ export default function HomePage() {
         </Suspense>
       </section>
 
-      {/* Community + Premium CTAs */}
-      <section className="mt-24 grid gap-5 lg:grid-cols-2">
-        <div data-reveal="left" className="spotlight group relative isolate overflow-hidden rounded-[2rem] border border-white/8 p-8">
-          <Image src={unsplash(IMG.crowd, 1000, 600)} alt="" fill sizes="50vw" className="-z-10 object-cover opacity-30 transition duration-1000 group-hover:scale-105" />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink-900 to-ink-900/40" />
-          <MessagesSquare className="size-7 text-violet-300" />
-          <h3 className="mt-6 font-display text-3xl">
-            <span className="font-bold">Talk</span> <span className="font-extralight italic">the drop</span>
-          </h3>
-          <p className="mt-2 max-w-sm text-sm text-mist">Live rooms to discuss upcoming releases with listeners and the artists themselves.</p>
-          <ButtonLink href="/community" variant="outline" className="mt-6">
-            Join the conversation <ArrowRight className="size-4" />
-          </ButtonLink>
-        </div>
-        <div data-reveal="right" className="group relative isolate overflow-hidden rounded-[2rem] bg-linear-135/oklch from-coral-400 via-[#ec8fa6] to-violet-400 p-8 text-ink-950">
+      {/* Premium CTA */}
+      <section className="mt-24">
+        <div data-reveal className="group relative isolate overflow-hidden rounded-[2rem] bg-linear-135/oklch from-coral-400 via-[#ec8fa6] to-violet-400 p-8 text-ink-950 md:p-12">
           {/* soft light blooms blend the colours together */}
           <div className="pointer-events-none absolute -top-24 -left-16 -z-10 size-72 rounded-full bg-coral-300/50 blur-3xl" />
           <div className="pointer-events-none absolute -right-16 -bottom-24 -z-10 size-80 rounded-full bg-violet-400/60 blur-3xl transition duration-1000 group-hover:scale-125" />
